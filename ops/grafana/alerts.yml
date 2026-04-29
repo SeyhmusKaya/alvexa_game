@@ -1,0 +1,70 @@
+# Prometheus Alertmanager rules — Alvexa Game Server
+# Deploy: prometheus.yml icinde `rule_files: [alerts.yml]` + alertmanager routing
+
+groups:
+  - name: alvexa-platform
+    interval: 30s
+    rules:
+      # ─── Critical: service down ──────────────────────────────
+      - alert: GameServerDown
+        expr: up{job="alvexa-game-server"} == 0
+        for: 1m
+        labels: { severity: critical, team: platform }
+        annotations:
+          summary: 'Game server instance down'
+          description: 'Instance {{ $labels.instance }} /metrics erismiyor, 1dk+'
+
+      - alert: DatabaseUnreachable
+        expr: absent(up{job="mysql"}) or up{job="mysql"} == 0
+        for: 2m
+        labels: { severity: critical, team: platform }
+        annotations:
+          summary: 'MySQL dependency down — readiness /health 503 donecek'
+
+      # ─── Warning: resource saturation ─────────────────────────
+      - alert: HighActiveSockets
+        expr: sum(alvexa_active_sockets) > 5000
+        for: 5m
+        labels: { severity: warning, team: platform }
+        annotations:
+          summary: 'Yuksek socket sayisi: {{ $value }}'
+          description: 'Horizontal scale zamani olabilir (hedef per-instance < 5000)'
+
+      - alert: EventLoopLagHigh
+        expr: alvexa_nodejs_eventloop_lag_p99_seconds > 0.1
+        for: 10m
+        labels: { severity: warning, team: platform }
+        annotations:
+          summary: 'Node event loop p99 lag > 100ms — istek kuyrugu'
+          description: 'Instance {{ $labels.instance }} yogunluk altinda'
+
+      - alert: HeapMemoryHigh
+        expr: alvexa_process_heap_bytes / alvexa_process_heap_total_bytes > 0.9
+        for: 15m
+        labels: { severity: warning, team: platform }
+        annotations:
+          summary: 'Heap %90+ dolu — memory leak olasi'
+
+      # ─── Info: business anomalies ─────────────────────────────
+      - alert: AuthFailureSpike
+        expr: |
+          sum(rate(alvexa_auth_ops_total{status="fail"}[5m]))
+            / sum(rate(alvexa_auth_ops_total[5m])) > 0.3
+        for: 10m
+        labels: { severity: warning, team: security }
+        annotations:
+          summary: 'Auth fail rate > %30 — brute-force veya bug'
+
+      - alert: WalletRollbackSpike
+        expr: sum(rate(alvexa_wallet_ops_total{type="rollback"}[10m])) > 0.5
+        for: 10m
+        labels: { severity: warning, team: finance }
+        annotations:
+          summary: 'Yuksek wallet rollback orani — oyun logic hatasi olabilir'
+
+      - alert: NoGamesPlayed
+        expr: sum(rate(alvexa_games_played_total[15m])) == 0 and sum(alvexa_active_sockets) > 10
+        for: 15m
+        labels: { severity: warning, team: product }
+        annotations:
+          summary: 'Aktif socket var ama 15dk oyun tamamlanmamis — deadlock olasi'

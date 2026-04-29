@@ -1,0 +1,271 @@
+/* =========================================================
+   HOW-TO-PLAY MODAL — 101 Okey ogretici carousel
+   ========================================================= */
+
+#htp-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 14, 26, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9200;
+  padding: 16px;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+#htp-backdrop.active {
+  display: flex;
+  opacity: 1;
+}
+
+.htp-panel {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  background: linear-gradient(165deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  border-radius: 22px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f0f6ff;
+  font-family: 'Inter', sans-serif;
+  transform: translateY(24px) scale(0.96);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+}
+#htp-backdrop.active .htp-panel {
+  transform: translateY(0) scale(1);
+}
+.htp-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(251,191,36,0.9) 50%, transparent);
+}
+
+/* Header */
+.htp-header {
+  padding: 16px 22px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.htp-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.htp-title-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: rgba(251, 191, 36, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.htp-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+  transition: all 0.18s ease;
+}
+.htp-close:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+/* Slide area */
+.htp-slides {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  min-height: 340px;
+}
+.htp-slide {
+  position: absolute;
+  inset: 0;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 0.26s ease, transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+.htp-slide.active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+.htp-slide.prev {
+  transform: translateX(-40px);
+}
+
+.htp-slide-emoji {
+  font-size: 46px;
+  line-height: 1;
+  text-align: center;
+  animation: htp-bounce 1.4s ease-in-out infinite;
+}
+@keyframes htp-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.htp-slide-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: #fbbf24;
+  text-align: center;
+  letter-spacing: 0.3px;
+}
+.htp-slide-body {
+  font-size: 14px;
+  color: #cbd5e1;
+  line-height: 1.55;
+  text-align: center;
+}
+.htp-slide-body strong {
+  color: #fde68a;
+  font-weight: 700;
+}
+
+/* Dots */
+.htp-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+}
+.htp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.htp-dot.active {
+  background: #fbbf24;
+  width: 20px;
+  border-radius: 5px;
+}
+
+/* Footer */
+.htp-footer {
+  padding: 12px 22px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.htp-btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  font-family: inherit;
+  transition: all 0.18s ease;
+  min-width: 90px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.htp-btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.htp-btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+.htp-btn-secondary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.htp-btn-primary {
+  background: linear-gradient(135deg, #b45309, #f59e0b 60%, #fcd34d);
+  color: #1a0800;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+}
+.htp-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.55);
+}
+
+/* Tile mini gorsel (slide icinde kullanilabilir) */
+.htp-mini-tiles {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+.htp-mini-tile {
+  width: 38px;
+  height: 52px;
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+.htp-mini-tile.y { color: #ca8a04; }
+.htp-mini-tile.b { color: #2563eb; }
+.htp-mini-tile.k { color: #0f172a; }
+.htp-mini-tile.r { color: #dc2626; }
+.htp-mini-tile.j {
+  background: linear-gradient(135deg, #fbbf24, #ec4899);
+  color: #fff;
+}
+
+/* Mobile landscape */
+@media (max-height: 520px) and (orientation: landscape) {
+  .htp-panel { max-width: 540px; max-height: calc(100vh - 20px); border-radius: 16px; }
+  .htp-header { padding: 10px 16px; }
+  .htp-title { font-size: 13px; }
+  .htp-title-icon { width: 24px; height: 24px; font-size: 13px; }
+  .htp-close { width: 24px; height: 24px; font-size: 13px; }
+  .htp-slides { min-height: 200px; }
+  .htp-slide { padding: 12px 16px; gap: 8px; }
+  .htp-slide-emoji { font-size: 32px; animation: none; }
+  .htp-slide-title { font-size: 15px; }
+  .htp-slide-body { font-size: 12px; line-height: 1.4; }
+  .htp-mini-tile { width: 28px; height: 40px; font-size: 14px; }
+  .htp-dots { padding: 4px; }
+  .htp-footer { padding: 8px 14px 10px; }
+  .htp-btn { padding: 7px 14px; font-size: 12px; min-width: 80px; border-radius: 8px; }
+}

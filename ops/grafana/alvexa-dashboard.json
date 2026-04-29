@@ -1,0 +1,99 @@
+{
+  "title": "Alvexa Game Server",
+  "uid": "alvexa-game-server",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "timezone": "browser",
+  "tags": ["alvexa", "game-server", "okey"],
+  "templating": {
+    "list": [
+      {
+        "name": "instance",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "query": "label_values(alvexa_active_sockets, instance)",
+        "refresh": 1,
+        "includeAll": true,
+        "multi": true
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Active WebSocket Connections",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum(alvexa_active_sockets{instance=~\"$instance\"})", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1000 }, { "color": "red", "value": 4000 }] } } },
+      "options": { "colorMode": "background", "graphMode": "area" }
+    },
+    {
+      "id": 2,
+      "title": "Games Played (rate/5m)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "expr": "sum(rate(alvexa_games_played_total{instance=~\"$instance\"}[5m])) * 60", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "opm", "color": { "mode": "thresholds" } } }
+    },
+    {
+      "id": 3,
+      "title": "Wallet Ops /sec (by type)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "sum by (type) (rate(alvexa_wallet_ops_total{instance=~\"$instance\"}[1m]))", "legendFormat": "{{type}}", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" } }
+    },
+    {
+      "id": 4,
+      "title": "Sockets over time",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        { "expr": "alvexa_active_sockets{instance=~\"$instance\"}", "legendFormat": "{{instance}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Heap Used (MB)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [
+        { "expr": "alvexa_process_heap_bytes{instance=~\"$instance\"} / 1024 / 1024", "legendFormat": "{{instance}}", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "MB" } }
+    },
+    {
+      "id": 6,
+      "title": "Event Loop Lag (p99)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [
+        { "expr": "alvexa_nodejs_eventloop_lag_p99_seconds{instance=~\"$instance\"} * 1000", "legendFormat": "p99 {{instance}}", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms" } }
+    },
+    {
+      "id": 7,
+      "title": "Auth Ops (register/login/refresh)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 20 },
+      "targets": [
+        { "expr": "sum by (type, status) (rate(alvexa_auth_ops_total{instance=~\"$instance\"}[5m]))", "legendFormat": "{{type}}/{{status}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "WS Events (top 10)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 20 },
+      "targets": [
+        { "expr": "topk(10, sum by (event) (rate(alvexa_ws_events_total{instance=~\"$instance\"}[1m])))", "legendFormat": "{{event}}", "refId": "A" }
+      ]
+    }
+  ]
+}

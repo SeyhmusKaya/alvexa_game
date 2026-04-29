@@ -1,0 +1,3 @@
+src/game/scenes/Okey101Scene.ts(35,11): error TS6133: 'indicatorValueText' is declared but its value is never read.
+src/game/scenes/Okey101Scene.ts(39,11): error TS6133: 'deck' is declared but its value is never read.
+src/game/ui/ExitConfirmationModal.ts(4,13): error TS6133: 'isVisible' is declared but its value is never read.

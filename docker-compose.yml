@@ -1,0 +1,97 @@
+# docker-compose.yml — Alvexa Local/Staging Stack
+# Usage:
+#   docker compose up -d       # start mysql + game-server
+#   docker compose logs -f     # tail logs
+#   docker compose down        # stop
+
+services:
+  mysql:
+    image: mysql:8
+    container_name: alvexa-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      MYSQL_DATABASE: ${DB_DATABASE:-okey_sunucu}
+      MYSQL_USER: ${DB_USERNAME:-alvexa}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-alvexa}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: alvexa-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  game-server:
+    build:
+      context: ./game-server
+      dockerfile: Dockerfile
+    container_name: alvexa-game-server
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # DB — compose icinde mysql servis adi host olarak kullanilir
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: ${DB_USERNAME:-alvexa}
+      DB_PASSWORD: ${DB_PASSWORD:-alvexa}
+      DB_DATABASE: ${DB_DATABASE:-okey_sunucu}
+      # Redis (Socket.IO adapter)
+      REDIS_URL: redis://redis:6379
+      # App
+      NODE_ENV: production
+      PORT: 3000
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      # JWT — production'da mutlaka guclu secret ile override et
+      JWT_SECRET: ${JWT_SECRET:-change-this-dev-secret}
+      JWT_ACCESS_EXPIRES: ${JWT_ACCESS_EXPIRES:-15m}
+      JWT_REFRESH_EXPIRES: ${JWT_REFRESH_EXPIRES:-7d}
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  okey-client:
+    build:
+      context: ./games-frontend/okey-client
+      dockerfile: Dockerfile
+    container_name: alvexa-okey-client
+    restart: unless-stopped
+    depends_on:
+      - game-server
+    ports:
+      - "${CLIENT_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  mysql-data:
+  redis-data:
